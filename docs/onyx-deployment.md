@@ -11,6 +11,7 @@ RPC: https://rpc.onyx.testnets.gno.land:443 · Deployer: g1e3r6ql7rvg98g40cy760g
 | gno.land/r/g1e3r6ql7rvg98g40cy760ghr89mk4d8sr4nd5ms/counter (deploy-flow gate) | 1922500 | `kq+tLyAP5UqgHkFgv9kddyxaR+hJ5ZGXK4LfLJHLGUk=` |
 | gno.land/r/g1e3r6ql7rvg98g40cy760ghr89mk4d8sr4nd5ms/realmproof | 1923411 | `NHnV63dpmZkbccpi1x4kG+9tBxXidGB19Z93JaxzzLw=` |
 | gno.land/r/g1e3r6ql7rvg98g40cy760ghr89mk4d8sr4nd5ms/badvault (intentionally vulnerable fixture) | 1923413 | `nEfLQa7YywQUG0upbyiviCCVi9KewNP53uto8OSb4g4=` |
+| gno.land/r/g1e3r6ql7rvg98g40cy760ghr89mk4d8sr4nd5ms/guard (imports realmproof, reads Score) | 1923524 | `RL5P4jEV+DLrtWCByjvMibtP+cqk7w1gjRbf9A+bdG0=` |
 
 Onyx uses the `inert` code-submission policy: each package was parked as `inert` and enabled by the
 package approver about a minute after `addpkg`.
