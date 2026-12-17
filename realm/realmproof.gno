@@ -27,13 +27,16 @@ const (
 
 // Error messages (exported so tests and callers can match them).
 const (
-	ErrBadTarget     = "target must start with gno.land/r/ or gno.land/p/"
-	ErrBadVerdict    = "verdict must be 1 (safe), 2 (warning) or 3 (unsafe)"
-	ErrBadEvidence   = "evidenceHash must be 64 lowercase hex characters"
-	ErrNoteTooLong   = "note must be at most 280 characters"
-	ErrLowDeposit    = "deposit below minimum of 1000000ugnot"
-	ErrNotDirect     = "attest must be called directly by a user"
-	ErrAlreadyActive = "attester already has an active attestation for this target; revoke it first"
+	ErrBadTarget      = "target must start with gno.land/r/ or gno.land/p/"
+	ErrBadVerdict     = "verdict must be 1 (safe), 2 (warning) or 3 (unsafe)"
+	ErrBadEvidence    = "evidenceHash must be 64 lowercase hex characters"
+	ErrNoteTooLong    = "note must be at most 280 characters"
+	ErrLowDeposit     = "deposit below minimum of 1000000ugnot"
+	ErrNotDirect      = "attest must be called directly by a user"
+	ErrAlreadyActive  = "attester already has an active attestation for this target; revoke it first"
+	ErrNotFound       = "attestation not found"
+	ErrNotOwner       = "only the attester can revoke this attestation"
+	ErrAlreadyRevoked = "attestation already revoked"
 )
 
 type Attestation struct {
@@ -106,11 +109,73 @@ func Attest(cur realm, target string, verdict uint8, evidenceHash string, note s
 	return a.ID
 }
 
+// Revoke marks the caller's attestation id as revoked. Only the original
+// attester can revoke. Revoked attestations stay visible but no longer count
+// toward Score, and the attester may then Attest the same target again.
+// The deposit is not refunded.
+func Revoke(cur realm, id uint64) {
+	a := mustGet(id)
+	if a.Attester != cur.Previous().Address() {
+		panic(ErrNotOwner)
+	}
+	if a.Revoked {
+		panic(ErrAlreadyRevoked)
+	}
+	a.Revoked = true
+	active.Remove(activeKey(a.Target, a.Attester))
+}
+
+// GetAttestations returns copies of all attestations (including revoked ones)
+// for target, oldest first. Returns an empty slice if there are none.
+func GetAttestations(target string) []Attestation {
+	v := byTarget.Get(target)
+	if v == nil {
+		return []Attestation{}
+	}
+	ids := v.([]uint64)
+	out := make([]Attestation, 0, len(ids))
+	for _, id := range ids {
+		out = append(out, *mustGet(id))
+	}
+	return out
+}
+
+// Score counts non-revoked attestations for target: verdict 1 (safe) is
+// positive, verdict 3 (unsafe) is negative, verdict 2 (warning) counts as
+// neither.
+func Score(target string) (positive int, negative int) {
+	v := byTarget.Get(target)
+	if v == nil {
+		return 0, 0
+	}
+	for _, id := range v.([]uint64) {
+		a := mustGet(id)
+		if a.Revoked {
+			continue
+		}
+		switch a.Verdict {
+		case VerdictSafe:
+			positive++
+		case VerdictUnsafe:
+			negative++
+		}
+	}
+	return positive, negative
+}
+
 func Render(path string) string {
 	return "# RealmProof\n\nAttestations: " + strconv.Itoa(attestations.Size()) + "\n"
 }
 
-// --- validation helpers ---
+// --- helpers ---
+
+func mustGet(id uint64) *Attestation {
+	v := attestations.Get(idKey(id))
+	if v == nil {
+		panic(ErrNotFound)
+	}
+	return v.(*Attestation)
+}
 
 func validateTarget(target string) {
 	if !strings.HasPrefix(target, "gno.land/r/") && !strings.HasPrefix(target, "gno.land/p/") {
