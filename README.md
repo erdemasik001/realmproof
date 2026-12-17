@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo/realmproof-wordmark.png" alt="RealmProof" width="600"></p>
+
 # RealmProof
 
 **Signed, on-chain security attestations for gno.land realms and packages.**

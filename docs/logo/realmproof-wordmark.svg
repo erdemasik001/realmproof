@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <rect width="1200" height="400" fill="#0f0f0f"/>
+  <g transform="translate(70,72) scale(0.5)">
+    <path d="M256 92 L382 140 V250 C382 340 326 396 256 424 C186 396 130 340 130 250 V140 Z"
+          fill="#121413" stroke="#56c48c" stroke-width="22" stroke-linejoin="round"/>
+    <path d="M196 262 L240 306 L320 214" fill="none" stroke="#6fdba4" stroke-width="30"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="330" y="215" font-family="-apple-system, 'SF Pro Display', Helvetica, Arial, sans-serif"
+        font-size="120" font-weight="700" fill="#f0f0f0">Realm<tspan fill="#56c48c">Proof</tspan></text>
+  <text x="334" y="285" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="36"
+        fill="#9a9a9a">On-chain security attestations for gno.land</text>
+</svg>

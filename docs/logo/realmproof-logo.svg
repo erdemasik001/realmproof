@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1d1c"/>
+      <stop offset="1" stop-color="#0c0d0c"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fdba4"/>
+      <stop offset="1" stop-color="#2f9e69"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- hash grid behind the shield: evidence hashes -->
+  <g stroke="#56c48c" stroke-opacity="0.13" stroke-width="10" stroke-linecap="round">
+    <line x1="196" y1="70" x2="176" y2="442"/>
+    <line x1="336" y1="70" x2="316" y2="442"/>
+    <line x1="70" y1="196" x2="442" y2="196"/>
+    <line x1="70" y1="326" x2="442" y2="326"/>
+  </g>
+  <!-- shield -->
+  <path d="M256 92 L382 140 V250 C382 340 326 396 256 424 C186 396 130 340 130 250 V140 Z"
+        fill="#121413" stroke="url(#shield)" stroke-width="22" stroke-linejoin="round"/>
+  <!-- check -->
+  <path d="M196 262 L240 306 L320 214" fill="none" stroke="#6fdba4" stroke-width="30"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
