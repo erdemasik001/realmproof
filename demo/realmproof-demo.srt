@@ -1,144 +1,144 @@
 1
-00:00:00,350 --> 00:00:03,371
+00:00:00,800 --> 00:00:04,371
 Every realm on gno.land publishes its source code.
 
 2
-00:00:03,371 --> 00:00:06,512
+00:00:04,371 --> 00:00:08,086
 But before you call a realm, or build on top of one,
 
 3
-00:00:06,512 --> 00:00:09,593
+00:00:08,086 --> 00:00:11,729
 how do you know if anyone has actually reviewed it?
 
 4
-00:00:09,593 --> 00:00:13,338
+00:00:11,729 --> 00:00:16,157
 RealmProof is a public, on-chain registry of security reviews.
 
 5
-00:00:14,338 --> 00:00:19,341
+00:00:17,557 --> 00:00:23,200
 This is the whole interface: the realm's own Render function, served by gnoweb,
 
 6
-00:00:19,341 --> 00:00:20,987
+00:00:23,200 --> 00:00:25,600
 with no separate frontend.
 
 7
-00:00:20,987 --> 00:00:25,863
+00:00:25,600 --> 00:00:31,100
 Seven real attestations, by three attesters, across five realms and packages,
 
 8
-00:00:25,863 --> 00:00:28,396
+00:00:31,100 --> 00:00:33,957
 sorted by how many reviews each one has.
 
 9
-00:00:29,396 --> 00:00:33,115
+00:00:35,357 --> 00:00:39,643
 Here is badvault, a realm we deployed on purpose with a bug.
 
 10
-00:00:33,115 --> 00:00:37,206
+00:00:39,643 --> 00:00:44,357
 SetOwner has no authorization check, so anyone can take ownership.
 
 11
-00:00:38,206 --> 00:00:42,869
+00:00:45,757 --> 00:00:50,829
 Two independent attesters flagged it unsafe, so its score is minus two.
 
 12
-00:00:42,869 --> 00:00:46,023
+00:00:50,829 --> 00:00:54,257
 Each attestation records the attester's address,
 
 13
-00:00:46,023 --> 00:00:50,884
+00:00:54,257 --> 00:00:59,543
 the sha256 hash of their written review, a one GNOT deposit, and the date.
 
 14
-00:00:51,884 --> 00:00:55,045
+00:01:00,943 --> 00:01:05,157
 That hash points to a review file in the public repository.
 
 15
-00:00:55,045 --> 00:00:59,010
+00:01:05,157 --> 00:01:10,443
 Anyone can recompute it and check that it matches what is stored on chain.
 
 16
-00:01:00,010 --> 00:01:01,867
+00:01:11,843 --> 00:01:14,243
 Attesters can change their minds.
 
 17
-00:01:01,867 --> 00:01:05,411
+00:01:14,243 --> 00:01:18,743
 This safe verdict was revoked: it stays visible for the record,
 
 18
-00:01:05,411 --> 00:01:07,211
+00:01:18,743 --> 00:01:21,143
 and was replaced with a warning.
 
 19
-00:01:07,211 --> 00:01:10,305
+00:01:21,143 --> 00:01:25,071
 Revoked attestations and warnings don't move the score.
 
 20
-00:01:11,305 --> 00:01:13,354
+00:01:26,471 --> 00:01:29,043
 Publishing a review takes one click.
 
 21
-00:01:13,354 --> 00:01:17,850
+00:01:29,043 --> 00:01:34,686
 The Attest link opens gnoweb's transaction form with the target and the deposit
 
 22
-00:01:17,850 --> 00:01:18,875
+00:01:34,686 --> 00:01:37,086
 already filled in.
 
 23
-00:01:18,875 --> 00:01:22,574
+00:01:37,086 --> 00:01:41,729
 The realm validates the path, the verdict, the hash and the note,
 
 24
-00:01:22,574 --> 00:01:25,875
+00:01:41,729 --> 00:01:45,871
 and allows one active attestation per attester per target.
 
 25
-00:01:26,875 --> 00:01:31,139
+00:01:47,271 --> 00:01:52,914
 Because realms can import each other, other code can use these scores directly.
 
 26
-00:01:31,139 --> 00:01:35,349
+00:01:52,914 --> 00:01:58,486
 This guard realm imports RealmProof and calls Score before it interacts with a
 
 27
-00:01:35,349 --> 00:01:35,726
+00:01:58,486 --> 00:02:00,886
 target.
 
 28
-00:01:36,726 --> 00:01:38,159
+00:02:02,286 --> 00:02:04,686
 Badvault is refused.
 
 29
-00:01:39,159 --> 00:01:42,566
+00:02:06,086 --> 00:02:09,871
 The system CLA realm, with a clean score, is allowed.
 
 30
-00:01:42,566 --> 00:01:46,230
+00:02:09,871 --> 00:02:13,943
 No oracle and no indexer: just one realm reading another.
 
 31
-00:01:47,230 --> 00:01:53,017
+00:02:15,343 --> 00:02:21,271
 Every rule is covered by tests: validation, revoke permissions, scoring, rendering,
 
 32
-00:01:53,017 --> 00:01:54,830
+00:02:21,271 --> 00:02:23,671
 and the cross-realm guard.
 
 33
-00:01:54,830 --> 00:01:55,667
+00:02:23,671 --> 00:02:26,071
 All 19 pass.
 
 34
-00:01:56,667 --> 00:02:02,123
+00:02:27,471 --> 00:02:33,400
 RealmProof records claims, not proofs, and the README is honest about those limits.
 
 35
-00:02:02,123 --> 00:02:05,738
+00:02:33,400 --> 00:02:37,329
 It's open source under Apache 2.0, and it's live today.
 
 36
-00:02:05,738 --> 00:02:07,053
+00:02:37,329 --> 00:02:39,729
 Thanks for watching.
 

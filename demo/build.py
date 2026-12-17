@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds demo/realmproof-demo.mp4 from live gnoweb screenshots (demo/frames/p*.png),
-macOS `say` narration and burned-in subtitles. Also writes demo/realmproof-demo.srt.
+burned-in subtitles (no audio). Also writes demo/realmproof-demo.srt.
 
 Usage: python3 demo/build.py   (needs ffmpeg + Pillow; run demo/capture.sh first)
 """
@@ -11,11 +11,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(ROOT)
 FR = os.path.join(ROOT, "frames")
-AU = os.path.join(ROOT, "audio")
-os.makedirs(AU, exist_ok=True)
 W, H = 1920, 1080
-VOICE, RATE = "Samantha", "172"
-LEAD, TAIL = 0.35, 0.65  # silence around each shot (s)
+LEAD, TAIL = 0.8, 0.6  # page shown without subtitle before/after each shot (s)
 
 SANS = "/System/Library/Fonts/SFNS.ttf"
 MONO = "/System/Library/Fonts/Menlo.ttc"
@@ -146,23 +143,8 @@ SHOTS = [
      "It's open source under Apache 2.0, and it's live today. Thanks for watching."),
 ]
 
-TTS_FIX = [("gno.land", "gno land"), ("gnoweb", "gno web"), ("sha256", "shaw 256"), ("GNOT", "g-not"),
-           ("CLA", "C L A"), ("badvault", "bad vault"), ("Badvault", "Bad vault"), ("SetOwner", "Set Owner")]
-
-
-def tts(text):
-    for a, b in TTS_FIX:
-        text = text.replace(a, b)
-    return text
-
-
-def duration(path):
-    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
-                                capture_output=True, text=True).stdout.strip())
-
-
 def cues(text):
-    """Split narration into subtitle chunks of at most ~84 chars."""
+    """Split text into subtitle chunks of at most ~84 chars."""
     out = []
     for s in re.split(r"(?<=[.?!])\s+", text.strip()):
         while len(s) > 84:
@@ -200,48 +182,43 @@ def srt_time(t):
     return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02},{ms % 1000:03}"
 
 
-concat, audio_list, srt = [], [], []
+CPS, MIN_CUE = 14.0, 2.4  # subtitle reading speed (chars/s) and minimum time on screen (s)
+
+
+def read_time(text):
+    return max(MIN_CUE, len(text) / CPS)
+
+
+concat, srt = [], []
 t0 = 0.0
 for i, (img, text) in enumerate(SHOTS):
-    raw = os.path.join(AU, f"s{i:02}.aiff")
-    wav = os.path.join(AU, f"s{i:02}.wav")
-    subprocess.run(["say", "-v", VOICE, "-r", RATE, "-o", raw, tts(text)], check=True)
-    speech = duration(raw)
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af",
-                    f"adelay={int(LEAD * 1000)}:all=1,apad=pad_dur={TAIL}", "-ar", "48000", "-ac", "2", wav], check=True)
-    total = duration(wav)
-    audio_list.append(wav)
     parts = cues(text)
-    weights = [len(p) for p in parts]
-    t = LEAD
+    clean = os.path.join(FR, f"v{i:02}_lead.png")
+    img.save(clean)
+    concat.append((clean, LEAD))  # show the page briefly before its first subtitle
+    t = t0 + LEAD
     for j, p in enumerate(parts):
-        span = speech * weights[j] / sum(weights)
-        start = 0.0 if j == 0 else t
-        end = total if j == len(parts) - 1 else t + span
+        span = read_time(p)
         f = os.path.join(FR, f"v{i:02}_{j:02}.png")
         subtitle(img, p).save(f)
-        concat.append((f, end - start))
-        srt.append((t0 + t, t0 + t + span, p))
+        concat.append((f, span))
+        srt.append((t, t + span, p))
         t += span
+    concat.append((clean, TAIL))
+    total = t + TAIL - t0
     t0 += total
     print(f"shot {i:02}: {total:5.1f}s  {parts[0][:60]}")
 
-with open(os.path.join(AU, "frames.txt"), "w") as fh:
+with open(os.path.join(FR, "frames.txt"), "w") as fh:
     for f, d in concat:
         fh.write(f"file '{f}'\nduration {d:.3f}\n")
     fh.write(f"file '{concat[-1][0]}'\n")
-with open(os.path.join(AU, "audio.txt"), "w") as fh:
-    for a in audio_list:
-        fh.write(f"file '{a}'\n")
 with open(os.path.join(ROOT, "realmproof-demo.srt"), "w") as fh:
     for k, (a, b, p) in enumerate(srt, 1):
         fh.write(f"{k}\n{srt_time(a)} --> {srt_time(b)}\n{p}\n\n")
 
-subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(AU, "audio.txt"),
-                os.path.join(AU, "narration.wav")], check=True)
-subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(AU, "frames.txt"),
-                "-i", os.path.join(AU, "narration.wav"), "-vf", "fps=30,format=yuv420p",
-                "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-tune", "stillimage",
-                "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart",
+subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(FR, "frames.txt"),
+                "-vf", "fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+                "-tune", "stillimage", "-an", "-movflags", "+faststart",
                 os.path.join(ROOT, "realmproof-demo.mp4")], check=True)
 print(f"total {t0:.1f}s")
