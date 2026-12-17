@@ -61,7 +61,7 @@ func TestAttestHappyPath(cur realm, t *testing.T) {
 }
 
 func TestAttestRejectsBadTarget(cur realm, t *testing.T) {
-	for _, target := range []string{"", "gno.land/x/foo", "github.com/foo", "gno.land/r/", "gno.land/r/a|b"} {
+	for _, target := range []string{"", "gno.land/x/foo", "github.com/foo", "gno.land/r/", "gno.land/r/a|b", "gno.land/r/a b", "gno.land/r/x)](http://evil)", "gno.land/r/" + strings.Repeat("a", 300)} {
 		testing.SetOriginSend(deposit(MinDeposit))
 		testing.SetRealm(testing.NewUserRealm(alice))
 		uassert.AbortsWithMessage(t, cur, ErrBadTarget, func() {

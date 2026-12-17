@@ -163,10 +163,6 @@ func Score(target string) (positive int, negative int) {
 	return positive, negative
 }
 
-func Render(path string) string {
-	return "# RealmProof\n\nAttestations: " + strconv.Itoa(attestations.Size()) + "\n"
-}
-
 // --- helpers ---
 
 func mustGet(id uint64) *Attestation {
@@ -181,10 +177,18 @@ func validateTarget(target string) {
 	if !strings.HasPrefix(target, "gno.land/r/") && !strings.HasPrefix(target, "gno.land/p/") {
 		panic(ErrBadTarget)
 	}
-	// Require something after the prefix and forbid characters that would
-	// break rendering or index keys.
-	if len(target) <= len("gno.land/r/") || strings.ContainsAny(target, " |\n\t") {
+	// Require something after the prefix and allow only characters that
+	// appear in package paths, so targets are safe in links and index keys.
+	if len(target) <= len("gno.land/r/") || len(target) > 256 {
 		panic(ErrBadTarget)
+	}
+	for i := 0; i < len(target); i++ {
+		c := target[i]
+		ok := (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+			c == '/' || c == '_' || c == '-' || c == '.'
+		if !ok {
+			panic(ErrBadTarget)
+		}
 	}
 }
 
