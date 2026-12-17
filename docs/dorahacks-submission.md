@@ -12,12 +12,13 @@ Gno.land, Security, Smart Contracts, Registry, Developer Tools
 ## Links
 - GitHub Repo: https://github.com/erdemasik001/realmproof
 - Website: https://onyx.testnets.gno.land/r/g1e3r6ql7rvg98g40cy760ghr89mk4d8sr4nd5ms/realmproof
-- Video: (YouTube / Loom / .mp4 link of the demo)
+- Video: https://youtu.be/MwyFmS88JK4
 
 ## Description (paste into the editor)
 
 Testnet deployment link: https://onyx.testnets.gno.land/r/g1e3r6ql7rvg98g40cy760ghr89mk4d8sr4nd5ms/realmproof
 Testnet realm path: gno.land/r/g1e3r6ql7rvg98g40cy760ghr89mk4d8sr4nd5ms/realmproof
+Demo video: https://youtu.be/MwyFmS88JK4
 
 ### The problem
 On gno.land every realm's source code is public, but a user about to call a realm, or a realm about to integrate another one, has no shared place to find out whether someone has reviewed that code and what they found.

@@ -8,6 +8,7 @@ and renders a browsable directory directly in gnoweb, with no separate frontend.
 
 - **Live on Onyx testnet:** https://onyx.testnets.gno.land/r/g1e3r6ql7rvg98g40cy760ghr89mk4d8sr4nd5ms/realmproof
 - **Package path:** `gno.land/r/g1e3r6ql7rvg98g40cy760ghr89mk4d8sr4nd5ms/realmproof` (chain-id `onyx-1`)
+- **Demo video (2:40):** https://youtu.be/MwyFmS88JK4
 - **Submission:** Gnome Tavern Hackathon (gno.land × DoraHacks)
 
 ![index](docs/index.png)
