@@ -244,37 +244,44 @@ RealmProof records **claims**, not proofs. Specifically:
 
 ## Continuation plan
 
-Retention is assessed at months 3 and 6 with two questions: *is anyone else using it?* and *is
-development continuing?* The plan below targets those two questions directly, with measurable
-checkpoints that anyone can read straight from the chain (attestation count, distinct attesters,
-importing realms).
+The Gnome Tavern Builder Retention Prize is reviewed at **month 3** and **month 6**. Its criteria are
+public, so the plan is written against them directly. Every number below can be read from the chain
+(or from our channels), and team-funded wallets are excluded, as the rules require.
 
-**Month 1: make it usable by others**
-- Publish the review template (`reviews/` format) and a one-page "how to review a realm" guide.
-- Add `RenderBadge(target)`, a one-line markdown badge (`RealmProof: +3 / -0`) that realm authors
-  can paste into their own `Render()`.
-- Ask in the gno.land community channels for reviewers. Personally attest the 10 most-used `p/nt`
-  packages and `r/sys` realms with full review notes.
+| Criterion | Month 3 target | Month 6 target | How we get there |
+|---|---|---|---|
+| Still live on mainnet | ✅ | ✅ | Registry and `guard` stay deployed. New versions go to new paths; old ones keep working. |
+| Active development (≥ 1 release or mainnet deployment per month) | 3 releases | 6 releases | Monthly release train (list below), changelog in `CHANGELOG.md`. |
+| Unique users | 50 addresses | 100 addresses | Reviewer onboarding: review template, "how to review a realm" guide, seeded review requests for popular realms. |
+| Transactions calling the realm | 500 | 1,500 | Attest / Revoke from reviewers, plus cheap "endorse an attestation" calls (planned v1 feature). |
+| Monthly active addresses | 20 | 50 | Monthly "review sprint": a list of new mainnet realms awaiting review, posted each month. |
+| Adoption (another project imports or uses it) | ≥ 1 | ≥ 2 | Offer `IsFlagged` / `Score` integration (as in `fixtures/guard`) to launchpads, DEX listings and wallets; open PRs for them. |
+| Community size (X / Telegram / Discord) | 200 | 500 | Project account plus the gno.land Discord. Each published review is a shareable post. |
+| Community activity | ≥ 2 public updates / month | ≥ 2 public updates / month | One release note and one "realms reviewed this month" digest per month. |
 
-**Month 3 checkpoint (target: ≥ 5 attesters who are not us, ≥ 30 attestations, ≥ 1 realm reading `Score`)**
-- Ship v1 at a new path (code is immutable, so it can't be patched in place) with:
-  reviewer profiles (optional link to `r/sys/users` names), attestations per *version path*
-  (`…/v0`, `…/v1`), and paginated index rendering for large registries.
-- Work with one dApp or launchpad realm to integrate a `Score` check (like `fixtures/guard`) before
-  listing or interacting with a realm, so the realm-to-realm use case runs in a real product.
-- Deploy to mainnet (`gnoland-1`) once we can deploy there under the network's current package
-  policy.
+**Release train**
+- **Month 1:** mainnet registry and badge. `RenderBadge(target)` returns a one-line markdown badge
+  (`RealmProof: +3 / -0`) that realm authors can paste into their own `Render()`. Publish the review
+  template and guide, and personally review the most-used `p/nt` packages and `r/sys` realms.
+- **Month 2:** v1 at a new path (code is immutable, so it can't be patched in place). Adds paginated
+  index rendering, per-attester pages, and filters by verdict.
+- **Month 3:** integration month. Land `Score` checks in at least one other project. Submit the
+  checkpoint form with deployment link, demo and usage numbers.
+- **Months 4–5:** endorsements (others can co-sign an attestation, which adds transactions and
+  signal), and optional links from attesters to `r/sys/users` names.
+- **Month 6:** reputation-weighted score shown next to the raw count (never replacing it), based on
+  how often an attester's verdicts are confirmed by others. Checkpoint form.
 
-**Month 6 checkpoint (target: used by ≥ 2 other projects, ≥ 100 attestations, monthly releases)**
-- Reputation-weighted score: weight attesters by their history (e.g. how often their unsafe
-  verdicts were confirmed by others), shown next to the raw count, never replacing it.
-- Optional refundable deposits or a challenge window, if spam data shows they are needed.
-  Decided by usage data, not added speculatively.
-- Hand-off readiness: documented upgrade path to new versions, and a public changelog.
-
-If the month-3 checkpoint shows no outside usage, we will say so publicly and narrow the scope to
-what reviewers actually used, rather than adding features.
+Features such as refundable deposits or challenge windows are added only if usage data shows they
+are needed. If the month-3 numbers show little outside usage, we will say so in the checkpoint update
+and narrow the scope to what reviewers actually used.
 
 ## License
 
-To be decided by the author before publishing (Apache-2.0 suggested, matching the gno ecosystem).
+[Apache-2.0](LICENSE) for the code in this repository.
+
+RealmProof imports on-chain packages published by [gnolang/gno](https://github.com/gnolang/gno)
+(`gno.land/p/nt/avl/v0`, `gno.land/p/nt/markdown/sanitize/v0`, `gno.land/p/moul/txlink/v0`, and test
+helpers `p/nt/uassert`, `p/nt/urequire`, `p/nt/testutils`). Those are licensed under the
+[GNO Network General Public License](https://gno.land/license); none of their code is copied into this
+repository.
